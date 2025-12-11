@@ -1,0 +1,112 @@
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+ 
+#define MAX 100
+ 
+int getCityIndex(char name[], char cities[][50], int n) {
+   for (int i = 0; i < n; i++) {
+       if (strcmp(name, cities[i]) == 0)
+           return i;
+   }
+   return -1;
+}
+ 
+int minDistance(int dist[], int visited[], int n) {
+   int min = INT_MAX, min_index = -1;
+   for (int v = 0; v < n; v++) {
+       if (!visited[v] && dist[v] <= min) {
+           min = dist[v];
+           min_index = v;
+       }
+   }
+   return min_index;
+}
+ 
+void printPath(int parent[], int j, char cities[][50]) {
+   if (parent[j] == -1) {
+       printf("%s", cities[j]);
+       return;
+   }
+   printPath(parent, parent[j], cities);
+   printf(" -> %s", cities[j]);
+}
+ 
+void dijkstra(int graph[MAX][MAX], int n, int src, int dest, char cities[][50]) {
+   int dist[MAX], visited[MAX], parent[MAX];
+   for (int i = 0; i < n; i++) {
+       dist[i] = INT_MAX;
+       visited[i] = 0;
+       parent[i] = -1;
+   }
+   dist[src] = 0;
+ 
+   for (int count = 0; count < n - 1; count++) {
+       int u = minDistance(dist, visited, n);
+       visited[u] = 1;
+ 
+       for (int v = 0; v < n; v++) {
+           if (!visited[v] && graph[u][v] && dist[u] + graph[u][v] < dist[v]) {
+               dist[v] = dist[u] + graph[u][v];
+               parent[v] = u;
+           }
+       }
+   }
+ 
+   printf("\n📍 Shortest path from %s to %s:\n", cities[src], cities[dest]);
+   if (dist[dest] == INT_MAX) {
+       printf("❌ No path exists.\n");
+   } else {
+       printf("Distance: %d km\nPath: ", dist[dest]);
+       printPath(parent, dest, cities);
+       printf("\n");
+   }
+}
+ 
+int main() {
+   int n, graph[MAX][MAX];
+   char cities[MAX][50];
+   char srcCity[50];
+   char choice;
+ 
+   printf("Enter number of cities: ");
+   scanf("%d", &n);
+ 
+   printf("Enter city names:\n");
+   for (int i = 0; i < n; i++) {
+       printf("City %d: ", i + 1);
+       scanf("%s", cities[i]);
+   }
+ 
+   printf("\nEnter distances between cities (0 if no direct road):\n");
+   for (int i = 0; i < n; i++) {
+       for (int j = 0; j < n; j++) {
+           if (i == j) {
+               graph[i][j] = 0;
+           } else {
+               printf("Distance from %s to %s: ", cities[i], cities[j]);
+               scanf("%d", &graph[i][j]);
+           }
+       }
+   }
+ 
+   do {
+       printf("\nEnter the source city name: ");
+       scanf("%s", srcCity);
+ 
+       int srcIndex = getCityIndex(srcCity, cities, n);
+       int destIndex = n - 1; // Final city entered
+ 
+       if (srcIndex == -1) {
+           printf("❌ Invalid source city.\n");
+       } else {
+           dijkstra(graph, n, srcIndex, destIndex, cities);
+       }
+ 
+       printf("\nDo you want to find another shortest path? (y/n): ");
+       scanf(" %c", &choice);
+   } while (choice == 'y' || choice == 'Y')
+ 
+   printf("\n🙏 Thank you for using the Shortest Path Finder!\n");
+   return 0;
+}
